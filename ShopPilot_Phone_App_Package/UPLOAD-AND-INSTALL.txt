@@ -1,0 +1,26 @@
+SHOPPILOT PHONE APP SETUP
+
+This package makes the existing ShopPilot website installable as a home-screen app (PWA).
+It does not replace the Supabase database or change user accounts/business records.
+
+UPLOAD THESE ITEMS TO THE ROOT OF YOUR EXISTING GitHub repository:
+- index.html
+- manifest.webmanifest
+- service-worker.js
+- icons/ (the complete folder)
+
+Important:
+- Keep the folder name exactly "icons".
+- Replace the existing index.html with this package's index.html.
+- Do not delete or recreate your Supabase project.
+- After uploading, wait for Vercel to show the deployment as Ready.
+
+For iPhone:
+1. Open https://patrick-shop-manager.vercel.app in Safari.
+2. Tap the Share button.
+3. Scroll and tap "Add to Home Screen".
+4. Keep the name "ShopPilot", then tap Add.
+5. Open ShopPilot from the new home-screen icon.
+
+The app shell can be cached for quicker launching, but an internet connection is still needed
+for sign-in and live business records. Do not expect records to work offline.
