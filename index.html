@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#10243a">
+
+<meta name="theme-color" content="#10243a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ShopPilot">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+
 <title>ShopPilot | Business Manager</title>
 <style>
 :root{--navy:#10243a;--navy2:#183653;--blue:#2563eb;--blue2:#eaf1ff;--bg:#f4f7fb;--white:#fff;--ink:#172536;--muted:#718096;--line:#e5eaf1;--green:#168653;--greenbg:#e8f7ef;--red:#c0392b;--amber:#a66b08;--amberbg:#fff5dc;--shadow:0 8px 28px rgba(16,36,58,.07);--radius:16px}
@@ -275,7 +283,18 @@ function sendSMS(id){const s=sales.find(x=>x.id===id);if(!s?.customer_phone){ale
 async function addExpense(){const date=$('eDate').value,description=$('eDesc').value.trim(),amount=Number($('eAmount').value);if(!date||!description||!Number.isFinite(amount)||amount<=0){alert('Enter valid expense details.');return}
  const {error}=await db.from('expenses').insert({business_id:ownerId(),expense_name:description,amount,expense_date:date});if(error){alert(error.message);return}$('eDesc').value='';$('eAmount').value='';await refresh();alert('Expense saved.')}
 async function deleteExpense(id){if(!confirm('Delete this expense?'))return;const {error}=await db.from('expenses').delete().eq('id',id).eq('business_id',ownerId());if(error){alert(error.message);return}await refresh()}
-function receipt(id){const s=sales.find(x=>x.id===id);if(!s)return;const item=saleItems.find(i=>i.sale_id===id);const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print the receipt.');return}w.document.write(`<html><head><title>ShopPilot receipt</title><style>body{font-family:Arial;padding:25px;max-width:420px;margin:auto}h2,p{text-align:center}hr{border:1px dashed #aaa}</style></head><body><h2>${esc(business.business_name)}</h2><p>SALES RECEIPT</p><hr><p>Date: ${esc(saleDate(s))}</p><p>Customer: ${esc(s.customers?.customer_name||'Walk-in')}</p><p>Product: ${esc(item?.product_name||'Item')}</p><p>Quantity: ${item?.quantity||0}</p><p>Total: ${money(s.total_amount)}</p><p>Paid: ${money(paidFor(s))}</p><p>Balance: ${money(balance(s))}</p><hr><p>Thank you for your purchase!</p><p>Powered by ShopPilot</p></body></html>`);w.document.close();w.print()}
+function receipt(id){const s=sales.find(x=>x.id===id);if(!s)return;const item=saleItems.find(i=>i.sale_id===id);const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print the receipt.');return}w.document.write(`<html><head><title>ShopPilot receipt</title><style>body{font-family:Arial;padding:25px;max-width:420px;margin:auto}h2,p{text-align:center}hr{border:1px dashed #aaa}</style></head><body><h2>${esc(business.business_name)}</h2><p>SALES RECEIPT</p><hr><p>Date: ${esc(saleDate(s))}</p><p>Customer: ${esc(s.customers?.customer_name||'Walk-in')}</p><p>Product: ${esc(item?.product_name||'Item')}</p><p>Quantity: ${item?.quantity||0}</p><p>Total: ${money(s.total_amount)}</p><p>Paid: ${money(paidFor(s))}</p><p>Balance: ${money(balance(s))}</p><hr><p>Thank you for your purchase!</p><p>Powered by ShopPilot</p>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/service-worker.js').catch(function (error) {
+      console.log('ShopPilot offline setup could not be registered:', error);
+    });
+  });
+}
+</script>
+
+</body></html>`);w.document.close();w.print()}
 function render(){
  const total=sales.reduce((a,s)=>a+Number(s.total_amount),0),paid=payments.reduce((a,p)=>a+Number(p.amount),0),debt=sales.reduce((a,s)=>a+balance(s),0),profit=sales.reduce((a,s)=>a+Number(s.total_amount)-totalCost(s),0),expenseTotal=expenses.reduce((a,e)=>a+Number(e.amount),0);
  $('mSales').textContent=money(total);$('mPaid').textContent=money(paid);$('mDebt').textContent=money(debt);$('mProfit').textContent=money(profit);$('mExpenses').textContent=money(expenseTotal);$('mNet').textContent=money(profit-expenseTotal);
@@ -295,5 +314,16 @@ $('landingYear').textContent=new Date().getFullYear();
 db.auth.getSession().then(async({data,error})=>{if(error)return;if(data.session){user=data.session.user;try{await loadApp()}catch(e){msg(e.message)}}});
 db.auth.onAuthStateChange((_event,session)=>{if(session&&!business){user=session.user;setTimeout(()=>loadApp(),0)}else if(!session&&business){user=null;business=null;$('app').classList.add('hidden');$('auth').classList.add('hidden');$('landing').classList.remove('hidden')}});
 </script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/service-worker.js').catch(function (error) {
+      console.log('ShopPilot offline setup could not be registered:', error);
+    });
+  });
+}
+</script>
+
 </body>
 </html>
